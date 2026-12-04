@@ -192,6 +192,7 @@ function initOverlays() {
   cb.addEventListener('change', () => {
     setBic(cb.checked);
     if (cb.checked && window.goatcounter && goatcounter.count) goatcounter.count({ path: 'capa-bic', title: 'Activa capa BIC', event: true });
+    if (cb.checked && window.trackUmami) window.trackUmami('Activa capa BIC');
   });
   map.on('zoomend', () => { const h = $('#ov-bic-zoom'); if (h) h.hidden = !cb.checked || map.getZoom() >= 11; });
 }
@@ -341,6 +342,7 @@ async function boot() {
     // GoatCounter: cuenta cada vez que alguien abre una pestaña (Apoyar, Playas, Normas...)
     if (window.goatcounter && window.goatcounter.count)
       window.goatcounter.count({ path: 'pestana-' + t.dataset.go, title: 'Pestaña ' + t.textContent.trim(), event: true });
+    if (window.trackUmami) window.trackUmami('Pestaña ' + t.textContent.trim());
   }));
   window.addEventListener('hashchange', () => go(location.hash.slice(1)));
   go(location.hash.slice(1) || 'mapa');
@@ -377,3 +379,15 @@ boot().catch(err => {
   $('#st-text').textContent = 'Recarga la página. Si estás sin conexión, abre la app una vez con conexión para guardarla en el móvil.';
   console.error(err);
 });
+
+
+// Umami: registra los mismos eventos que GoatCounter (y funciona aunque el navegador bloquee GoatCounter)
+(function () {
+  function track(name) { if (window.umami && typeof window.umami.track === 'function') window.umami.track(name); }
+  window.trackUmami = track;
+  // Botones y enlaces marcados con data-goatcounter-click (WhatsApp, Ko-fi, Amazon...)
+  document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-goatcounter-click]') : null;
+    if (el) track(el.getAttribute('data-goatcounter-title') || el.getAttribute('data-goatcounter-click'));
+  }, true);
+})();
