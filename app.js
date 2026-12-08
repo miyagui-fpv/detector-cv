@@ -391,3 +391,28 @@ boot().catch(err => {
     if (el) track(el.getAttribute('data-goatcounter-title') || el.getAttribute('data-goatcounter-click'));
   }, true);
 })();
+
+
+// Panel de capas: se cierra con la X, tocando fuera del panel o con la tecla Escape
+(function () {
+  var panel = document.getElementById('layers');
+  var btn = document.getElementById('btn-layers');
+  if (!panel || !btn) return;
+  panel.style.position = 'relative';
+  panel.style.paddingRight = '34px';
+  var x = document.createElement('button');
+  x.type = 'button';
+  x.textContent = '\u2715';
+  x.setAttribute('aria-label', 'Cerrar capas');
+  x.title = 'Cerrar';
+  x.style.cssText = 'position:absolute;top:4px;right:4px;width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:inherit;font-size:16px;line-height:1;cursor:pointer';
+  x.addEventListener('click', function (e) { e.stopPropagation(); panel.hidden = true; });
+  panel.insertBefore(x, panel.firstChild);
+  document.addEventListener('click', function (e) {
+    if (panel.hidden || panel.contains(e.target) || btn.contains(e.target)) return;
+    panel.hidden = true;
+    // si se toca el mapa, solo cierra el panel (no marca un punto)
+    if (e.target.closest && e.target.closest('.leaflet-container')) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') panel.hidden = true; });
+})();
